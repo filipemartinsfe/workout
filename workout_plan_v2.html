@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Posture & Strength Plan — Phase 1 & 2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#F5F0E8;--warm-white:#FAF8F3;--ink:#1A1814;--ink-muted:#6B6760;--ink-light:#A8A49E;
+  --accent:#C4713A;--accent-light:#F0DFD0;
+  --teal:#2D6B5E;--teal-light:#D4EAE5;
+  --purple:#4A3F7A;--purple-light:#E0DCF0;
+  --amber:#8A6420;--amber-light:#F5E8C8;
+  --green:#2B5E3A;--green-light:#D4ECD9;
+  --border:rgba(26,24,20,0.1);--border-med:rgba(26,24,20,0.18);
+  --radius:12px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);font-size:15px;line-height:1.65;min-height:100vh;}
+
+/* PHASE SWITCHER */
+.phase-switcher{background:var(--ink);display:flex;justify-content:center;gap:0;padding:0;}
+.phase-btn{flex:1;max-width:240px;padding:1rem 1.5rem;background:transparent;border:none;color:rgba(245,240,232,0.5);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:0.04em;}
+.phase-btn.active{color:var(--cream);border-bottom-color:var(--accent);}
+.phase-btn span{display:block;font-size:10px;font-weight:300;letter-spacing:0.1em;opacity:0.6;margin-top:2px;text-transform:uppercase;}
+
+/* HEADER */
+.site-header{background:var(--ink);color:var(--cream);padding:2.5rem 2rem 2rem;text-align:center;position:relative;overflow:hidden;}
+.site-header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,0.02) 40px,rgba(255,255,255,0.02) 80px);}
+.site-header h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:400;letter-spacing:-0.02em;position:relative;}
+.site-header h1 em{font-style:italic;color:var(--accent);}
+.header-sub{font-size:12px;font-weight:300;color:rgba(245,240,232,0.5);letter-spacing:0.12em;text-transform:uppercase;margin-top:0.4rem;position:relative;}
+.header-meta{display:flex;justify-content:center;gap:2rem;margin-top:1.5rem;position:relative;flex-wrap:wrap;}
+.header-meta span{font-size:12px;color:rgba(245,240,232,0.55);display:flex;align-items:center;gap:5px;}
+.header-meta span b{color:var(--cream);font-weight:500;}
+
+/* DAY NAV */
+.day-nav{background:var(--warm-white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 1rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+.day-nav::-webkit-scrollbar{display:none;}
+.day-nav-inner{display:inline-flex;gap:0;max-width:900px;margin:0 auto;}
+.day-tab{padding:.9rem 1.1rem;font-size:13px;font-weight:500;color:var(--ink-muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.day-tab span.day-label{font-size:10px;font-weight:300;color:var(--ink-light);}
+.day-tab:hover{color:var(--ink);}
+.day-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.day-tab.rest-tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* CONTAINER */
+.sessions-container{max-width:900px;margin:0 auto;padding:0 1rem 4rem;}
+.phase-wrap{display:none;}
+.phase-wrap.active{display:block;}
+.session{display:none;padding-top:2rem;}
+.session.active{display:block;}
+
+/* STAT ROW */
+.session-intro{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+@media(max-width:600px){.session-intro{grid-template-columns:1fr 1fr;}}
+.stat-card{background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;}
+.stat-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-light);margin-bottom:4px;}
+.stat-value{font-size:14px;font-weight:500;color:var(--ink);}
+
+/* NOTES */
+.warmup-note{border-left:3px solid var(--teal);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--teal-light);padding:11px 15px;font-size:13px;color:var(--teal);margin-bottom:1.5rem;}
+.warmup-note.amber-note{background:var(--amber-light);border-left-color:var(--amber);color:var(--amber);}
+.warmup-note.green-note{background:var(--green-light);border-left-color:var(--green);color:var(--green);}
+
+/* BLOCK */
+.block-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-light);margin:1.75rem 0 .75rem;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+/* CARD */
+.ex-card{background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden;transition:box-shadow .2s;}
+.ex-card:hover{box-shadow:0 2px 12px rgba(26,24,20,0.07);}
+.ex-card-top{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:1.2rem;align-items:start;}
+.ex-number{width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.num-purple{background:var(--purple-light);color:var(--purple);}
+.num-teal{background:var(--teal-light);color:var(--teal);}
+.num-amber{background:var(--amber-light);color:var(--amber);}
+.num-green{background:var(--green-light);color:var(--green);}
+.ex-title{font-family:'DM Serif Display',serif;font-size:1.05rem;font-weight:400;color:var(--ink);margin-bottom:3px;}
+.ex-target{font-size:12px;color:var(--ink-muted);}
+.ex-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;}
+.pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;}
+.pill-sets{background:var(--purple-light);color:var(--purple);}
+.pill-time{background:var(--teal-light);color:var(--teal);}
+.pill-rest{background:var(--cream);color:var(--ink-muted);border:1px solid var(--border);}
+.pill-amber{background:var(--amber-light);color:var(--amber);}
+.pill-green{background:var(--green-light);color:var(--green);}
+
+/* CUES */
+.ex-cues{padding:0 1.2rem 1.2rem;display:none;}
+.ex-cues.open{display:block;}
+.cues-inner{border-top:1px solid var(--border);padding-top:1rem;}
+.cue-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.cue-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:7px;}
+.dot-purple{background:var(--purple);}
+.dot-teal{background:var(--teal);}
+.dot-amber{background:var(--amber);}
+.dot-green{background:var(--green);}
+.cue-text{font-size:13px;color:var(--ink-muted);line-height:1.6;}
+.cue-text strong{font-weight:500;color:var(--ink);}
+.mistake-row{display:flex;gap:10px;margin-top:4px;margin-bottom:8px;align-items:flex-start;}
+.mistake-dot{width:6px;height:6px;border-radius:50%;background:#C45050;flex-shrink:0;margin-top:7px;}
+.mistake-text{font-size:12px;color:#A04040;font-style:italic;line-height:1.5;}
+
+/* TOGGLE */
+.ex-toggle{display:flex;align-items:center;gap:6px;background:none;border:none;padding:0;font-size:12px;font-weight:500;color:var(--accent);cursor:pointer;margin-top:10px;font-family:'DM Sans',sans-serif;}
+.ex-toggle svg{transition:transform .2s;}
+.ex-toggle.open svg{transform:rotate(180deg);}
+
+/* VIDEO */
+.video-section{background:var(--cream);border-top:1px solid var(--border);padding:1.2rem;}
+.video-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-light);margin-bottom:10px;}
+.video-wrapper{position:relative;padding-bottom:56.25%;height:0;border-radius:var(--radius-sm);overflow:hidden;background:var(--ink);}
+.video-wrapper iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none;}
+
+/* PROGRESS */
+.week-progress{background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;margin-top:2rem;margin-bottom:1.5rem;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);margin-bottom:10px;}
+.progress-label b{color:var(--ink);font-weight:500;}
+.progress-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .5s ease;}
+.day-dots{display:flex;justify-content:space-between;margin-top:10px;}
+.day-dot-item{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--ink-light);cursor:pointer;}
+.day-dot{width:10px;height:10px;border-radius:50%;background:var(--border-med);transition:background .2s;}
+.day-dot.done{background:var(--teal);}
+.day-dot.today{background:var(--accent);}
+
+/* REST */
+.rest-day{text-align:center;padding:4rem 2rem;}
+.rest-icon{width:60px;height:60px;background:var(--teal-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+.rest-day h2{font-family:'DM Serif Display',serif;font-size:1.6rem;font-weight:400;margin-bottom:.75rem;}
+.rest-day p{color:var(--ink-muted);max-width:400px;margin:0 auto .5rem;}
+
+/* REDIRECT */
+.redirect-session{text-align:center;padding:2.5rem 1rem;}
+.redirect-session p{color:var(--ink-muted);font-size:14px;margin-bottom:1.5rem;max-width:420px;margin-left:auto;margin-right:auto;}
+.redirect-btn{display:inline-block;background:var(--accent);color:white;border:none;border-radius:var(--radius-sm);padding:10px 24px;font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;text-decoration:none;}
+
+/* PHASE 2 BADGE */
+.p2-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-light);color:var(--green);font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- PHASE SWITCHER -->
+<div class="phase-switcher">
+  <button class="phase-btn active" onclick="switchPhase(1,this)">Phase 1<span>Weeks 1–6 · Restore &amp; Realign</span></button>
+  <button class="phase-btn" onclick="switchPhase(2,this)">Phase 2<span>Weeks 7–20 · Build Strength</span></button>
+</div>
+
+<!-- ===================== PHASE 1 ===================== -->
+<div id="phase1" class="phase-wrap active">
+  <header class="site-header">
+    <p class="header-sub">Phase 1 · Weeks 1–6</p>
+    <h1>Restore &amp; <em>Realign</em></h1>
+    <div class="header-meta">
+      <span><b>30 min</b> / day</span>
+      <span><b>6 days</b> / week</span>
+      <span>Mat + resistance band</span>
+    </div>
+  </header>
+
+  <nav class="day-nav">
+    <div class="day-nav-inner">
+      <button class="day-tab" onclick="showDay(1,'mon',this)">Mon<span class="day-label">Hip &amp; Core</span></button>
+      <button class="day-tab" onclick="showDay(1,'tue',this)">Tue<span class="day-label">Upper Back</span></button>
+      <button class="day-tab" onclick="showDay(1,'wed',this)">Wed<span class="day-label">Flow &amp; Feet</span></button>
+      <button class="day-tab" onclick="showDay(1,'thu',this)">Thu<span class="day-label">Hip &amp; Core</span></button>
+      <button class="day-tab" onclick="showDay(1,'fri',this)">Fri<span class="day-label">Upper Back</span></button>
+      <button class="day-tab" onclick="showDay(1,'sat',this)">Sat<span class="day-label">Flow &amp; Feet</span></button>
+      <button class="day-tab rest-tab" onclick="showDay(1,'sun',this)">Sun<span class="day-label">Rest</span></button>
+    </div>
+  </nav>
+
+  <main class="sessions-container">
+    <div class="week-progress">
+      <div class="progress-label"><span>Weekly progress</span><b id="p1-progress-text">0 / 6 days</b></div>
+      <div class="progress-track"><div class="progress-fill" id="p1-progress-bar" style="width:0%"></div></div>
+      <div class="day-dots">
+        <div class="day-dot-item" onclick="toggleDone('p1',0)"><div class="day-dot" id="p1-dot-0"></div><span>Mon</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p1',1)"><div class="day-dot" id="p1-dot-1"></div><span>Tue</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p1',2)"><div class="day-dot" id="p1-dot-2"></div><span>Wed</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p1',3)"><div class="day-dot" id="p1-dot-3"></div><span>Thu</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p1',4)"><div class="day-dot" id="p1-dot-4"></div><span>Fri</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p1',5)"><div class="day-dot" id="p1-dot-5"></div><span>Sat</span></div>
+      </div>
+    </div>
+
+    <!-- P1 MON -->
+    <section id="p1-session-mon" class="session">
+      <div class="session-intro">
+        <div class="stat-card"><div class="stat-label">Focus</div><div class="stat-value">Hip &amp; Core</div></div>
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">~28 min</div></div>
+        <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">Mat + band</div></div>
+        <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value">5</div></div>
+      </div>
+      <div class="warmup-note">Start with 2 min slow diaphragmatic breathing lying on your back, knees bent. Inhale through nose expanding the belly, exhale slowly. This primes your nervous system before every session.</div>
+      <div class="block-label">Block 1 — release &amp; lengthen</div>
+
+      <!-- EX 1 -->
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-purple">1</div>
+          <div>
+            <div class="ex-title">Kneeling Hip Flexor Stretch</div>
+            <div class="ex-target">Target: psoas &amp; iliacus — main drivers of anterior tilt</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 45 sec each side</span><span class="pill pill-rest">15 sec between sides</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Back knee on mat, front foot flat. <strong>Tuck your tailbone under</strong> — zip the front of your pelvis upward. Without this you're just leaning forward, not stretching the hip flexor.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Squeeze the glute of the back leg. Feel a deep pull in the front of the rear hip — not in the knee.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Keep torso upright. Breathe slowly and deepen on each exhale.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: arching the lower back to fake the stretch. If your ribs flare, you've lost the position.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/mzPvzMivukw" title="Half-Kneeling Hip Flexor Stretch — HSS" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <!-- EX 2 -->
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-purple">2</div>
+          <div>
+            <div class="ex-title">Couch Stretch</div>
+            <div class="ex-target">Target: rectus femoris — quad-hip flexor crossing the knee</div>
+            <div class="ex-pills"><span class="pill pill-sets">2 × 60 sec each side</span><span class="pill pill-rest">20 sec between sides</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Back foot on wall or sofa, rear knee on mat. <strong>Same tailbone tuck as exercise 1</strong> — non-negotiable for this stretch to actually work.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Bring torso upright gradually. Weeks 1–2 you may not fully get there — hold wherever you feel the stretch.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">On each exhale, tuck more and feel the stretch deepen. Never force the range.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: feeling it in your lower back first — tuck the pelvis more before going deeper.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/L4YZLA2bukQ" title="How to Do the Couch Stretch — Beginners" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="block-label">Block 2 — activate &amp; connect</div>
+
+      <!-- EX 3 -->
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-purple">3</div>
+          <div>
+            <div class="ex-title">Glute Bridge — 3-sec hold</div>
+            <div class="ex-target">Target: glute max — the muscle that corrects anterior tilt</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 10 reps</span><span class="pill pill-time">3-sec hold at top</span><span class="pill pill-rest">45 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Lie on back, feet flat hip-width apart. <strong>Before lifting, flatten your lower back into the mat.</strong> That posterior tilt is what you're training.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Drive through heels (not toes). Squeeze glutes hard at the top — feel it in the butt, not hamstrings or lower back.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Hips, knees, and shoulders form a straight line. Don't hyperextend. Lower slowly over 3 seconds.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: feeling it in the lower back. Place hands on glutes and consciously squeeze them — not your lower back.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/Q_Bpj91Yiis" title="Glute Bridge — correct form tutorial" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <!-- EX 4 -->
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-purple">4</div>
+          <div>
+            <div class="ex-title">Clamshell with Band</div>
+            <div class="ex-target">Target: gluteus medius — corrects duck feet and hip rotation</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 15 reps each side</span><span class="pill pill-rest">30 sec between sides</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Band just above knees. Lie on side, hips stacked, knees bent ~45°. <strong>Hips slightly forward of your torso</strong> — positions glute med to do the work.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Open the top knee like a clamshell — stop just before your pelvis rocks back. Small controlled movement.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Burning on outside of top hip = correct. Lower back working = you've gone too far.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: pelvis rolling back to compensate. Keep a hand on your top hip — it should stay completely still.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/xfQ4dx6QAdw" title="Best way to do clamshell for gluteus medius" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="block-label">Block 3 — deep core</div>
+
+      <!-- EX 5 -->
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-purple">5</div>
+          <div>
+            <div class="ex-title">Dead Bug</div>
+            <div class="ex-target">Target: transverse abdominis — corset that stabilises the pelvis</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 6 reps each side</span><span class="pill pill-time">5-sec lowering phase</span><span class="pill pill-rest">45 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Lie on back. Arms straight up, knees at 90° over hips. <strong>Press your lower back firmly into the mat and keep it there the entire set. That IS the exercise.</strong></div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text">Exhale fully, then slowly lower opposite arm and leg toward the floor over 5 seconds. Lower back must not lift at any point.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-purple"></div><div class="cue-text"><strong>Weeks 1–2:</strong> lower only as far as you can keep the back flat — even 20° counts. Range improves fast.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: arching the lower back to reach the floor. Reduce range — never sacrifice position for depth.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/JrcoGEZn6L4" title="Dead Bug Exercise For Beginners" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- P1 TUE -->
+    <section id="p1-session-tue" class="session">
+      <div class="session-intro">
+        <div class="stat-card"><div class="stat-label">Focus</div><div class="stat-value">Upper Back &amp; Neck</div></div>
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">~27 min</div></div>
+        <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">Mat + band</div></div>
+        <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value">4</div></div>
+      </div>
+      <div class="warmup-note">2-min diaphragmatic breathing warm-up — same as Mon/Thu.</div>
+      <div class="block-label">Block 1 — thoracic mobility</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-teal">1</div>
+          <div>
+            <div class="ex-title">Cat-Cow</div>
+            <div class="ex-target">Target: full spine — wakes up thoracic vertebrae before loading them</div>
+            <div class="ex-pills"><span class="pill pill-sets">2 × 10 slow reps</span><span class="pill pill-rest">Flow into exercise 2</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Hands under shoulders, knees under hips. <strong>Move slowly — 3 sec up, 3 sec down.</strong> Not a cardio drill.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Cow (arch): focus on lifting the mid-back, not just neck and lower back. Imagine a string pulling between your shoulder blades upward.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Cat (round): push the floor away and try to make your upper back touch the ceiling. Exhale fully here.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/7B8aFxRjy9k" title="Thoracic Mobility Exercises for posture" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-teal">2</div>
+          <div>
+            <div class="ex-title">Thread the Needle</div>
+            <div class="ex-target">Target: thoracic rotation — movement your neck hump is blocking</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 8 reps each side</span><span class="pill pill-time">2-sec hold at end range</span><span class="pill pill-rest">20 sec between sides</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">On all fours. Slide one arm under your body along the floor until shoulder touches down. <strong>Keep hips high and stable — they should not rotate.</strong></div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">2 slow breaths at end position. Each exhale try to rotate a little further — movement from mid-back only, not neck.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Week 1: shoulder may not reach the floor. The range opens fast — just be consistent.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: hips rotating to compensate. Keep them stacked directly over your knees throughout.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/7C8-zj3nRro" title="Thread the Needle for thoracic rotation" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="block-label">Block 2 — neck correction</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-teal">3</div>
+          <div>
+            <div class="ex-title">Chin Tuck</div>
+            <div class="ex-target">Target: deep cervical flexors — pull the head back over the spine</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 12 reps</span><span class="pill pill-time">5-sec hold each rep</span><span class="pill pill-rest">30 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Sit or stand tall. Place one finger on your chin. <strong>Without moving your finger, glide your head straight back</strong> — imagine your skull sliding along a shelf. Double chin = correct.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Chin stays level — don't tilt down or look up. Eyes stay forward the whole time.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Feel a gentle stretch at the base of your skull. Also do 10 reps lying on your back — isolates the deep neck muscles better.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: nodding down or jutting chin forward on the return. Come back to neutral only — not past it.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/gIBoxQ6AlS0" title="How to do chin tucks correctly" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="block-label">Block 3 — upper back activation</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-teal">4</div>
+          <div>
+            <div class="ex-title">Band Pull-Apart</div>
+            <div class="ex-target">Target: rhomboids, rear delts, mid-trap — keeps shoulders back</div>
+            <div class="ex-pills"><span class="pill pill-sets">3 × 15 reps</span><span class="pill pill-time">1-sec squeeze at end</span><span class="pill pill-rest">45 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Hold band at shoulder height, arms straight, palms down. <strong>Pull band apart until it touches your chest.</strong> Movement is horizontal — not up or down.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">End position: squeeze shoulder blades together and hold 1 second. Feel it in the middle of your back, not the neck.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-teal"></div><div class="cue-text">Return slowly — 2 seconds back to start. Light band: this is activation work, not max effort.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: shrugging shoulders up as you pull. Keep them down and away from ears the entire set.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/WkNuYbWZ8g8" title="Resistance band rows — standing tutorial" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- P1 WED -->
+    <section id="p1-session-wed" class="session">
+      <div class="session-intro">
+        <div class="stat-card"><div class="stat-label">Focus</div><div class="stat-value">Stretch Flow &amp; Feet</div></div>
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">~28 min</div></div>
+        <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">Mat, wall space</div></div>
+        <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value">4</div></div>
+      </div>
+      <div class="warmup-note amber-note">Wed/Sat is your recovery and integration day — lower intensity, longer holds. Don't rush it.</div>
+      <div class="block-label">Block 1 — full stretch flow</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-amber">1</div>
+          <div>
+            <div class="ex-title">Child's Pose with Lat Reach</div>
+            <div class="ex-target">Target: lats, thoracic spine, hip flexors — full posterior chain reset</div>
+            <div class="ex-pills"><span class="pill pill-amber">2 × 60 sec each side</span><span class="pill pill-rest">Flow directly to ex. 2</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Start in child's pose (hips back, arms forward). <strong>Walk both hands to the right side</strong> — feel a deep stretch on the left side of your torso and lat.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Breathe into the stretched side — each inhale expands it, each exhale lets you sink deeper.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/hhvHpsxKjXw" title="Best thoracic mobility exercises" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-amber">2</div>
+          <div>
+            <div class="ex-title">World's Greatest Stretch</div>
+            <div class="ex-target">Target: hip flexors, thoracic rotation, hamstrings — everything at once</div>
+            <div class="ex-pills"><span class="pill pill-amber">3 × 5 reps each side</span><span class="pill pill-time">3-sec hold each position</span><span class="pill pill-rest">30 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Deep lunge. Same-side hand on ground inside front foot. <strong>Rotate opposite arm up toward the ceiling</strong>, follow with eyes. Hold 3 sec.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Then reach that arm forward and down, opening chest to floor. Hold 3 sec. That's one rep.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Front heel stays flat. Drive back hip toward the floor. Slow and deliberate.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: rotation from lower back instead of thoracic spine. The hand on the floor is your anchor — use it.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/MfUx9FCOb1E" title="Thread the needle thoracic stretch" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="block-label">Block 2 — foot &amp; ankle correction</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-amber">3</div>
+          <div>
+            <div class="ex-title">Short Foot + Toe Spread</div>
+            <div class="ex-target">Target: foot arch muscles — retrains internal hip rotation and stance alignment</div>
+            <div class="ex-pills"><span class="pill pill-amber">3 × 10 reps each foot</span><span class="pill pill-time">3-sec hold each rep</span><span class="pill pill-rest">20 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Sit or stand barefoot. <strong>Without curling toes, pull the ball of your foot toward your heel</strong> — creating an arch. Subtle and strange at first.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Hold 3 sec, release fully. Between reps, spread all five toes wide. Progress: stand on one leg holding the short foot position for 10 sec.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: curling toes to fake the arch. Keep them long — movement must come from the arch itself.</div></div>
+        </div></div>
+      </div>
+
+      <div class="block-label">Block 3 — single leg balance</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-amber">4</div>
+          <div>
+            <div class="ex-title">Single Leg Stance — Wall-Assisted</div>
+            <div class="ex-target">Target: hip stabilisers, foot intrinsics — full chain from foot to pelvis</div>
+            <div class="ex-pills"><span class="pill pill-amber">3 × 30 sec each side</span><span class="pill pill-rest">20 sec between sides</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Stand next to wall. Lift one foot just off the floor. <strong>Standing foot points straight forward</strong> — not duck-out. If it rotates, rotate it back. That's the whole point.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text">Hips stay level — don't let the lifted side drop. Feel the outer hip of standing leg working.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-amber"></div><div class="cue-text"><strong>Wk 1–2:</strong> fingertip on wall. <strong>Wk 3–4:</strong> no wall. <strong>Wk 5–6:</strong> eyes closed 10 sec intervals. Combine with short foot from ex. 3.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: gripping floor with toes. Keep them relaxed — balance comes from hip and arch, not toe grip.</div></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- P1 THU -->
+    <section id="p1-session-thu" class="session">
+      <div class="warmup-note">Thursday repeats Monday's session exactly — same exercises, same cues, same order.</div>
+      <div class="redirect-session"><p>Hip Flexor Stretch · Couch Stretch · Glute Bridge · Clamshell · Dead Bug</p>
+        <button class="redirect-btn" onclick="showDay(1,'mon',document.querySelectorAll('#phase1 .day-tab')[0])">View Monday Session →</button></div>
+    </section>
+
+    <!-- P1 FRI -->
+    <section id="p1-session-fri" class="session">
+      <div class="warmup-note">Friday repeats Tuesday's session — same exercises, same cues.</div>
+      <div class="redirect-session"><p>Cat-Cow · Thread the Needle · Chin Tuck · Band Pull-Apart</p>
+        <button class="redirect-btn" onclick="showDay(1,'tue',document.querySelectorAll('#phase1 .day-tab')[1])">View Tuesday Session →</button></div>
+    </section>
+
+    <!-- P1 SAT -->
+    <section id="p1-session-sat" class="session">
+      <div class="warmup-note amber-note">Saturday repeats Wednesday's stretch and foot session.</div>
+      <div class="redirect-session"><p>Child's Pose Reach · World's Greatest Stretch · Short Foot · Single Leg Stance</p>
+        <button class="redirect-btn" onclick="showDay(1,'wed',document.querySelectorAll('#phase1 .day-tab')[2])">View Wednesday Session →</button></div>
+    </section>
+
+    <!-- P1 SUN -->
+    <section id="p1-session-sun" class="session">
+      <div class="rest-day">
+        <div class="rest-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 5a9 9 0 1 0 0 18A9 9 0 0 0 14 5zm1 9.5V9h-2v6.5l4.25 2.5 1-1.73L15 14.5z" fill="var(--teal)"/></svg></div>
+        <h2>Rest Day</h2>
+        <p>Your body gets stronger during recovery, not during the workout. Today is when the week's adaptations actually happen.</p>
+        <p style="margin-top:.75rem">Optional: 20–30 min walk. Feet parallel, shoulders back. Practice the posture you've been training.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===================== PHASE 2 ===================== -->
+<div id="phase2" class="phase-wrap">
+  <header class="site-header">
+    <p class="header-sub">Phase 2 · Weeks 7–20+</p>
+    <h1>Build Functional <em>Strength</em></h1>
+    <div class="header-meta">
+      <span><b>30 min</b> / day</span>
+      <span><b>6 days</b> / week</span>
+      <span>Mat + band (+ optional gym)</span>
+    </div>
+  </header>
+
+  <nav class="day-nav">
+    <div class="day-nav-inner">
+      <button class="day-tab" onclick="showDay(2,'mon',this)">Mon<span class="day-label">Hip Hinge</span></button>
+      <button class="day-tab" onclick="showDay(2,'tue',this)">Tue<span class="day-label">Push &amp; Pull</span></button>
+      <button class="day-tab" onclick="showDay(2,'wed',this)">Wed<span class="day-label">Squat &amp; Core</span></button>
+      <button class="day-tab" onclick="showDay(2,'thu',this)">Thu<span class="day-label">Hip Hinge</span></button>
+      <button class="day-tab" onclick="showDay(2,'fri',this)">Fri<span class="day-label">Push &amp; Pull</span></button>
+      <button class="day-tab" onclick="showDay(2,'sat',this)">Sat<span class="day-label">Squat &amp; Core</span></button>
+      <button class="day-tab rest-tab" onclick="showDay(2,'sun',this)">Sun<span class="day-label">Rest</span></button>
+    </div>
+  </nav>
+
+  <main class="sessions-container">
+    <div class="week-progress">
+      <div class="progress-label"><span>Weekly progress</span><b id="p2-progress-text">0 / 6 days</b></div>
+      <div class="progress-track"><div class="progress-fill" id="p2-progress-bar" style="width:0%"></div></div>
+      <div class="day-dots">
+        <div class="day-dot-item" onclick="toggleDone('p2',0)"><div class="day-dot" id="p2-dot-0"></div><span>Mon</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p2',1)"><div class="day-dot" id="p2-dot-1"></div><span>Tue</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p2',2)"><div class="day-dot" id="p2-dot-2"></div><span>Wed</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p2',3)"><div class="day-dot" id="p2-dot-3"></div><span>Thu</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p2',4)"><div class="day-dot" id="p2-dot-4"></div><span>Fri</span></div>
+        <div class="day-dot-item" onclick="toggleDone('p2',5)"><div class="day-dot" id="p2-dot-5"></div><span>Sat</span></div>
+      </div>
+    </div>
+
+    <!-- P2 MON -->
+    <section id="p2-session-mon" class="session">
+      <div class="session-intro">
+        <div class="stat-card"><div class="stat-label">Focus</div><div class="stat-value">Hip Hinge</div></div>
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">~30 min</div></div>
+        <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">Mat + band</div></div>
+        <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value">4</div></div>
+      </div>
+      <div class="warmup-note green-note">Every Phase 2 session starts with 5 min of Phase 1 maintenance: 1 min diaphragm breathing + 10 glute bridges + 10 chin tucks. Never skip this — it's what keeps your gains sticking.</div>
+      <div class="block-label">Main work — hip hinge &amp; glute loading</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">1</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Romanian Deadlift (RDL)</div>
+            <div class="ex-target">Target: hamstrings, glutes, spinal erectors — the posterior chain you've been preparing</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 10 reps</span><span class="pill pill-time">3-sec lowering phase</span><span class="pill pill-rest">60 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Start with just bodyweight or light dumbbells. Feet hip-width, slight knee bend. <strong>Hinge at the hip — push your butt back toward the wall behind you.</strong> Not a squat.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Keep your back flat — imagine a broomstick along your spine from tailbone to top of head. The flat back is non-negotiable; reduce weight before losing it.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Lower until you feel a stretch in your hamstrings — usually mid-shin for most people in early weeks. Squeeze glutes to drive back up.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text"><strong>Weeks 7–9:</strong> bodyweight only. <strong>Weeks 10–12:</strong> 2 water bottles. <strong>Weeks 13+:</strong> add load progressively.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: rounding the lower back at the bottom. Stop higher — range comes with time, not with force.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/uhghy9pFIPY" title="How to perform perfect Romanian Deadlifts" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">2</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Loaded Glute Bridge</div>
+            <div class="ex-target">Target: glutes — now loaded, building on what you established in Phase 1</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 12 reps</span><span class="pill pill-time">2-sec squeeze at top</span><span class="pill pill-rest">45 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Same setup as Phase 1. Now add a resistance band just above the knees, or place a heavy book/bag on your hips. <strong>Same posterior tilt before you lift.</strong></div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">The band adds an external rotation challenge — actively push your knees out against it throughout the movement. This fires the glute med at the same time.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Progress to single-leg bridge when the loaded double-leg version feels easy (typically week 10–11).</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/nuapk_-Q2BI" title="How to do a glute bridge — beginners" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">3</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Farmer's Carry</div>
+            <div class="ex-target">Target: core anti-lateral flexion, grip, traps — trains you to stay upright under load</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 30-metre walk</span><span class="pill pill-time">Slow controlled steps</span><span class="pill pill-rest">60 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Hold equal weight in both hands (water bottles, books, bag of rice). <strong>Stand tall — shoulders back and down, chin tucked, chest up.</strong> Walk slowly.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Short, deliberate steps. Don't let the weight pull your shoulders down or your torso tilt sideways. Resist everything.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Start light and focus entirely on posture. This exercise is a full-body posture hold under load — exactly what you've been training for.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Progress to suitcase carry (one side only) for extra lateral core challenge once the bilateral version feels controlled.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/VBobkldqqvk" title="How to do the Farmer's Walk correctly" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- P2 TUE -->
+    <section id="p2-session-tue" class="session">
+      <div class="session-intro">
+        <div class="stat-card"><div class="stat-label">Focus</div><div class="stat-value">Push &amp; Pull</div></div>
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">~30 min</div></div>
+        <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">Mat + band + bar/doorframe</div></div>
+        <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value">4</div></div>
+      </div>
+      <div class="warmup-note green-note">5-min Phase 1 warm-up first: breathing + 10 glute bridges + 10 chin tucks.</div>
+      <div class="block-label">Main work — upper body push &amp; pull</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">1</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Push-Up Progressions</div>
+            <div class="ex-target">Target: pecs, triceps, serratus anterior — builds pressing strength while keeping posture</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 8–12 reps</span><span class="pill pill-time">2-sec lowering phase</span><span class="pill pill-rest">60 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; progression</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text"><strong>Week 7–8 (incline push-up):</strong> hands on a table or wall. Same rules as floor — body is a straight line from heels to head, no sagging hips.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text"><strong>Week 9–11 (knee push-up):</strong> knees on mat. Lower your chest all the way to the floor. Don't stop halfway.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text"><strong>Week 12+ (full push-up):</strong> elbows track back at ~45° — not flared out. Squeeze your glutes and brace your core throughout the entire rep.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">At the top, push the floor away and let your shoulder blades spread slightly — this is the serratus engagement that keeps your shoulders healthy.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: hips sagging or piking up. A sagging hip means your core isn't braced — treat it like a plank the whole time.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/xxOdD929ty8" title="How to push-up for complete beginners" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">2</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Resistance Band Row</div>
+            <div class="ex-target">Target: lats, rhomboids, rear delts — the muscles that counter forward posture</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 12 reps</span><span class="pill pill-time">1-sec squeeze at end</span><span class="pill pill-rest">45 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Anchor band at chest height (door handle, table leg). Stand back so there's tension. <strong>Pull elbows back and squeeze your shoulder blades together at the end position.</strong></div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Keep your torso completely still — no leaning back to cheat the weight. The movement is 100% from your arms and back.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Slow return — 2–3 seconds back to start. This eccentric loading is where strength is built.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: shrugging. Shoulders stay down and away from ears the entire set — identical to Phase 1 pull-aparts.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/Y3H17rshgZE" title="Resistance Band Bent Over Row" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">3</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Dead Hang</div>
+            <div class="ex-target">Target: shoulders, grip, thoracic decompression — reverses the effects of sitting</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × max 30 sec</span><span class="pill pill-rest">60 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; progression</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Use a pull-up bar, sturdy door frame, or any overhead bar. <strong>Let your shoulders rise up by your ears fully</strong> — don't actively pull them down. The passive overhead stretch is the point.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Breathe slowly and let your spine decompress. You may hear or feel small pops in your thoracic spine — this is normal and good.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text"><strong>Week 7–9:</strong> assisted (feet lightly on floor). <strong>Week 10+:</strong> full hang. Progress duration: 10 sec → 20 sec → 30 sec → 60 sec.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">No bar at home? Lie on the floor and reach both arms overhead as far as possible with a broomstick. It's not the same but keeps the shoulder opening habit.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/NUv1WpYA_x8" title="Dead hang for posture — 60 seconds daily" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">4</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Band Pull-Apart (maintenance)</div>
+            <div class="ex-target">Target: upper back continuity from Phase 1 — never drop this</div>
+            <div class="ex-pills"><span class="pill pill-green">2 × 15 reps</span><span class="pill pill-rest">30 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Same as Phase 1. You can now use a slightly heavier band. 1-second squeeze at end position. Finish each Tuesday and Friday session with this — it takes 3 minutes and protects all the shoulder work you've built.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/mCDy-WsNKcs" title="Band pull-apart for upper back" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- P2 WED -->
+    <section id="p2-session-wed" class="session">
+      <div class="session-intro">
+        <div class="stat-card"><div class="stat-label">Focus</div><div class="stat-value">Squat &amp; Core</div></div>
+        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">~30 min</div></div>
+        <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">Mat, wall, band</div></div>
+        <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value">4</div></div>
+      </div>
+      <div class="warmup-note green-note">5-min Phase 1 warm-up first: breathing + hip flexor stretch 30 sec each side + 10 glute bridges.</div>
+      <div class="block-label">Main work — squat pattern &amp; single leg</div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">1</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Bodyweight Squat Progression</div>
+            <div class="ex-target">Target: quads, glutes, adductors — fundamental human movement pattern</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 10–15 reps</span><span class="pill pill-time">3-sec lowering phase</span><span class="pill pill-rest">60 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; progression</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Feet slightly wider than hip width, toes turned out slightly (10–15° only — you've been correcting duck feet, don't go back to 45°). <strong>Sit back and down like there's a chair behind you.</strong></div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Keep chest up and knees tracking over your toes throughout. Knees should not cave inward — actively push them out. Band above knees helps with this.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text"><strong>Week 7–9:</strong> squat to a chair (box squat). <strong>Week 10–12:</strong> parallel squat no support. <strong>Week 13+:</strong> add a resistance band for knee tracking feedback.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: heels rising. Means your ankles are tight — do 10 ankle circles before the set and allow slightly more forward lean.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/P-yaD24bUE8" title="Bodyweight squat — proper form tutorial" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">2</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Single Leg RDL (bodyweight)</div>
+            <div class="ex-target">Target: hamstrings, glutes, balance — trains the hip chain from Phase 1 under load</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 8 reps each side</span><span class="pill pill-time">3-sec lowering phase</span><span class="pill pill-rest">45 sec between sides</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; mistakes</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Stand on one leg, slight bend in the knee. <strong>Hinge forward from the hip</strong> — same hip-push-back as the RDL, but single leg. Opposite leg extends straight back as a counterbalance.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Keep your hips square to the floor — don't let the hip of the raised leg rotate upward. Your torso and raised leg form a straight line.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Use a wall fingertip touch for weeks 7–9. Week 10+ no support. This directly builds on the single leg balance from Phase 1.</div></div>
+          <div class="mistake-row"><div class="mistake-dot"></div><div class="mistake-text">Common mistake: hip rotating up on the raised side. That's your hip flexor compensating — slow down and keep hips level.</div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/ooGNupLrZJw" title="Single leg deadlift for beginners" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+
+      <div class="ex-card">
+        <div class="ex-card-top">
+          <div class="ex-number num-green">3</div>
+          <div>
+            <div class="p2-badge">Phase 2</div>
+            <div class="ex-title">Dead Bug — Loaded Progression</div>
+            <div class="ex-target">Target: deep core under greater challenge — building on your Phase 1 foundation</div>
+            <div class="ex-pills"><span class="pill pill-green">3 × 8 reps each side</span><span class="pill pill-time">5-sec lowering phase</span><span class="pill pill-rest">45 sec rest</span></div>
+            <button class="ex-toggle" onclick="toggleCues(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cues &amp; progression</button>
+          </div>
+        </div>
+        <div class="ex-cues"><div class="cues-inner">
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Same as Phase 1 setup. Now: <strong>hold a water bottle or book in both hands and press it toward the ceiling throughout the movement.</strong> This adds load to the core bracing.</div></div>
+          <div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Lower back must still stay flat on the mat — this is still the whole exercise. The object just makes the challenge harder.</div></div>
+          <div class="cue-row"><div class="cue-row"><div class="cue-dot dot-green"></div><div class="cue-text">Further progression: add a resistance band looped around both feet, pulling your knees toward you while extending the opposite arm and leg. Advanced — only when the basic version is fully solid.</div></div></div>
+        </div></div>
+        <div class="video-section"><div class="video-label">Tutorial video — foundation form</div><div class="video-wrapper">
+          <iframe src="https://www.youtube.com/embed/bxn9FBrt4-A" title="How to do a dead bug — NASM" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- P2 THU -->
+    <section id="p2-session-thu" class="session">
+      <div class="warmup-note green-note">Thursday repeats Monday's session — RDL, Loaded Glute Bridge, Farmer's Carry. Consistency is where strength is built.</div>
+      <div class="redirect-session"><p>Romanian Deadlift · Loaded Glute Bridge · Farmer's Carry</p>
+        <button class="redirect-btn" onclick="showDay(2,'mon',document.querySelectorAll('#phase2 .day-tab')[0])">View Monday Session →</button></div>
+    </section>
+
+    <!-- P2 FRI -->
+    <section id="p2-session-fri" class="session">
+      <div class="warmup-note green-note">Friday repeats Tuesday's session — Push-Up, Band Row, Dead Hang, Band Pull-Apart.</div>
+      <div class="redirect-session"><p>Push-Up Progressions · Resistance Band Row · Dead Hang · Band Pull-Apart</p>
+        <button class="redirect-btn" onclick="showDay(2,'tue',document.querySelectorAll('#phase2 .day-tab')[1])">View Tuesday Session →</button></div>
+    </section>
+
+    <!-- P2 SAT -->
+    <section id="p2-session-sat" class="session">
+      <div class="warmup-note green-note">Saturday repeats Wednesday's squat and core session.</div>
+      <div class="redirect-session"><p>Bodyweight Squat · Single Leg RDL · Dead Bug Loaded</p>
+        <button class="redirect-btn" onclick="showDay(2,'wed',document.querySelectorAll('#phase2 .day-tab')[2])">View Wednesday Session →</button></div>
+    </section>
+
+    <!-- P2 SUN -->
+    <section id="p2-session-sun" class="session">
+      <div class="rest-day">
+        <div class="rest-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 5a9 9 0 1 0 0 18A9 9 0 0 0 14 5zm1 9.5V9h-2v6.5l4.25 2.5 1-1.73L15 14.5z" fill="var(--teal)"/></svg></div>
+        <h2>Rest Day</h2>
+        <p>Strength grows during recovery. Your muscles are rebuilding right now — respect the rest day.</p>
+        <p style="margin-top:.75rem">Optional: 30-min walk, light stretching, or the Phase 1 Wed/Sat mobility flow. Never skip rest entirely.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const p1Done=new Set(), p2Done=new Set();
+let currentPhase=1;
+const activeDay={1:null,2:null};
+
+function switchPhase(n,btn){
+  currentPhase=n;
+  document.querySelectorAll('.phase-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('phase1').classList.toggle('active',n===1);
+  document.getElementById('phase2').classList.toggle('active',n===2);
+  // auto-open today for switched phase
+  autoToday(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showDay(phase,day,btn){
+  const prefix='p'+phase;
+  document.querySelectorAll('#phase'+phase+' .session').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#phase'+phase+' .day-tab').forEach(b=>b.classList.remove('active'));
+  const s=document.getElementById(prefix+'-session-'+day);
+  if(s)s.classList.add('active');
+  if(btn)btn.classList.add('active');
+  activeDay[phase]=day;
+}
+
+function toggleCues(btn){
+  const cues=btn.closest('.ex-card-top').parentElement.querySelector('.ex-cues');
+  cues.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function toggleDone(prefix,idx){
+  const set=prefix==='p1'?p1Done:p2Done;
+  const dot=document.getElementById(prefix+'-dot-'+idx);
+  if(set.has(idx)){set.delete(idx);dot.className='day-dot';}
+  else{set.add(idx);dot.className='day-dot done';}
+  const n=set.size;
+  document.getElementById(prefix+'-progress-text').textContent=n+' / 6 days';
+  document.getElementById(prefix+'-progress-bar').style.width=Math.round(n/6*100)+'%';
+}
+
+function autoToday(phase){
+  const days=['sun','mon','tue','wed','thu','fri','sat'];
+  const todayKey=days[new Date().getDay()];
+  const tabs=document.querySelectorAll('#phase'+phase+' .day-tab');
+  let matched=false;
+  tabs.forEach(t=>{
+    if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+todayKey+"'")){
+      showDay(phase,todayKey,t);
+      matched=true;
+    }
+  });
+  if(!matched&&tabs.length)showDay(phase,'mon',tabs[0]);
+}
+
+// Init: open today in phase 1
+autoToday(1);
+</script>
+</body>
+</html>
